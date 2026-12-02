@@ -479,6 +479,40 @@
   background-size: 100% 1px;
 }
 
+/* «Voy por aquí»: el icono entra con un pequeño rebote al marcar */
+.marca-entrada {
+  /* backwards y no both: con both el transform final taparía el scale del hover */
+  animation: surgir 0.45s cubic-bezier(0.34, 1.6, 0.64, 1) backwards;
+}
+
+/* Destello de la película a la que lleva «Seguir por donde iba» */
+@keyframes destello-fila {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1.5px var(--neon),
+      0 0 28px -8px var(--neon);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px var(--neon),
+      0 0 60px -6px var(--neon);
+  }
+}
+.fila-resaltada {
+  animation: destello-fila 0.9s ease-in-out 2;
+}
+
+/* Flecha de «Seguir por donde iba»: baja y vuelve, sugiriendo el scroll */
+@keyframes bajar {
+  50% {
+    transform: translateY(3px);
+  }
+}
+.group:hover .flecha-bajar {
+  animation: bajar 0.8s ease-in-out infinite;
+}
+
 /* Quien tiene molestias con el movimiento lo pide al sistema: lo quitamos casi todo */
 @media (prefers-reduced-motion: reduce) {
   *,

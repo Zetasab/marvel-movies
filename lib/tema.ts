@@ -1,6 +1,8 @@
 export const CLAVE_TEMA = "tema";
 // "no" si el visitante desactivó las imágenes de fondo en los ajustes (lib/preferencias.ts)
 export const CLAVE_FONDO = "fondo";
+// Aquí y no en lib/preferencias.ts ("use client") para que las páginas legales, de servidor, lean el texto real
+export const CLAVE_POR_DONDE_VOY = "por-donde-voy";
 
 // Se ejecuta en <head> antes de pintar la página: aplica el tema guardado sin parpadeo.
 // Por defecto oscuro (el <html> ya trae la clase "dark"); solo se quita si el usuario eligió el claro.

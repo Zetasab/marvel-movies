@@ -96,10 +96,12 @@ function DropdownMenuItem({
 }
 
 // Elemento del menú que es un enlace (p. ej. render={<Link href="/ruta" />}); no forma parte de shadcn
-function DropdownMenuLinkItem({ className, ...props }: MenuPrimitive.LinkItem.Props) {
+// Base UI no cierra el menú por defecto en LinkItem; con la navegación cliente de Next se quedaría abierto
+function DropdownMenuLinkItem({ className, closeOnClick = true, ...props }: MenuPrimitive.LinkItem.Props) {
   return (
     <MenuPrimitive.LinkItem
       data-slot="dropdown-menu-link-item"
+      closeOnClick={closeOnClick}
       className={cn(
         "relative flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className

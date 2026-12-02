@@ -2,15 +2,22 @@
 
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { Revelar } from "@/components/revelar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ModoListado } from "@/lib/listados";
-import { ponerSeriesVisibles, useSeriesVisibles } from "@/lib/preferencias";
+import {
+  EVENTO_IR_A_PELICULA,
+  ponerPorDondeVoy,
+  ponerSeriesVisibles,
+  usePorDondeVoy,
+  useSeriesVisibles,
+} from "@/lib/preferencias";
 
-import { FilaPelicula, type PeliculaFila } from "./fila-pelicula";
+import { FilaPelicula, idFila, type PeliculaFila } from "./fila-pelicula";
 import { PanelPelicula } from "./panel-pelicula";
 
 type Orden = "antiguas" | "recientes";
@@ -78,6 +85,33 @@ export function ListaPeliculas({
   // Película del panel lateral; se guarda aparte de `abierto` para que siga pintada mientras el panel se cierra
   const [elegida, setElegida] = useState<PeliculaFila | null>(null);
   const [abierto, setAbierto] = useState(false);
+  const porDondeVoy = usePorDondeVoy();
+  const [resaltada, setResaltada] = useState<string | null>(null);
+
+  useEffect(() => {
+    const alPedir = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      // La búsqueda podría estar ocultando la película: se limpia y se pinta ya, antes de buscar la fila.
+      // Quitar `resaltada` aquí permite repetir el destello si se pulsa dos veces seguidas
+      flushSync(() => {
+        setBusqueda("");
+        setResaltada(null);
+      });
+      const fila = document.getElementById(idFila(id));
+      if (!fila) return;
+      const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      fila.scrollIntoView({ behavior: sinMovimiento ? "auto" : "smooth", block: "center" });
+      setResaltada(id);
+    };
+    window.addEventListener(EVENTO_IR_A_PELICULA, alPedir);
+    return () => window.removeEventListener(EVENTO_IR_A_PELICULA, alPedir);
+  }, []);
+
+  useEffect(() => {
+    if (!resaltada) return;
+    const t = window.setTimeout(() => setResaltada(null), 2200);
+    return () => window.clearTimeout(t);
+  }, [resaltada]);
 
   useEffect(() => {
     if (!verSeries || todasSeries || errorSeries) return;
@@ -171,6 +205,13 @@ export function ListaPeliculas({
                 pelicula={p}
                 verCronologia={modo === "cronologico"}
                 prioritaria={i < 2}
+                marcada={porDondeVoy?.id === p.id}
+                resaltada={resaltada === p.id}
+                onMarcar={
+                  p.serie
+                    ? undefined
+                    : () => ponerPorDondeVoy(porDondeVoy?.id === p.id ? null : { id: p.id, titulo: p.titulo })
+                }
                 onAbrir={() => {
                   setElegida(p);
                   setAbierto(true);

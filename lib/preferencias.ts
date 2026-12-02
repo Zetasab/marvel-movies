@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { CLAVE_FONDO, CLAVE_TEMA } from "@/lib/tema";
+import { CLAVE_FONDO, CLAVE_POR_DONDE_VOY, CLAVE_TEMA } from "@/lib/tema";
 
 // Preferencias del visitante (panel de ajustes), guardadas en localStorage.
 // Se leen con useSyncExternalStore: en el servidor y al hidratar valen lo de por defecto, y en cuanto
@@ -89,4 +89,54 @@ export function useSeriesVisibles() {
 export function ponerSeriesVisibles(visibles: boolean) {
   guardar(CLAVE_SERIES, visibles ? "si" : "no");
   window.dispatchEvent(new Event(EVENTO));
+}
+
+// ---------- «voy por aquí»: la última película marcada en los listados ----------
+
+export type PorDondeVoy = { id: string; titulo: string };
+
+function leerPorDondeVoyCrudo() {
+  try {
+    return localStorage.getItem(CLAVE_POR_DONDE_VOY);
+  } catch {
+    return null;
+  }
+}
+
+// useSyncExternalStore necesita un snapshot estable: se compara el texto guardado y se parsea después
+let ultimoCrudo: string | null = null;
+let ultimoValor: PorDondeVoy | null = null;
+
+function parsearPorDondeVoy(crudo: string | null): PorDondeVoy | null {
+  if (crudo === ultimoCrudo) return ultimoValor;
+  ultimoCrudo = crudo;
+  try {
+    const v = crudo ? JSON.parse(crudo) : null;
+    ultimoValor = v && typeof v.id === "string" && typeof v.titulo === "string" ? { id: v.id, titulo: v.titulo } : null;
+  } catch {
+    ultimoValor = null;
+  }
+  return ultimoValor;
+}
+
+export function usePorDondeVoy() {
+  const crudo = useSyncExternalStore(suscribirAlmacen, leerPorDondeVoyCrudo, () => null);
+  return parsearPorDondeVoy(crudo);
+}
+
+export function ponerPorDondeVoy(valor: PorDondeVoy | null) {
+  try {
+    if (valor) localStorage.setItem(CLAVE_POR_DONDE_VOY, JSON.stringify(valor));
+    else localStorage.removeItem(CLAVE_POR_DONDE_VOY);
+  } catch {
+    /* sin almacenamiento: no se recuerda */
+  }
+  window.dispatchEvent(new Event(EVENTO));
+}
+
+// El botón «Seguir por donde iba» está fuera de la lista: le pide que la muestre y haga scroll hasta la película
+export const EVENTO_IR_A_PELICULA = "ir-a-pelicula";
+
+export function irAPelicula(id: string) {
+  window.dispatchEvent(new CustomEvent<string>(EVENTO_IR_A_PELICULA, { detail: id }));
 }

@@ -1,8 +1,8 @@
 import { CLAVES_MAPA } from "@/lib/mapa/layout";
-import { CLAVE_FONDO, CLAVE_TEMA } from "@/lib/tema";
+import { CLAVE_FONDO, CLAVE_POR_DONDE_VOY, CLAVE_TEMA } from "@/lib/tema";
 
 // Fecha de la última revisión de los textos legales. Cámbiala si modificas aviso legal, privacidad o cookies.
-export const FECHA_REVISION_LEGAL = "13 de octubre de 2026";
+export const FECHA_REVISION_LEGAL = "2 de diciembre de 2026";
 
 // Contacto que aparece en el aviso legal. Déjalo en null si no quieres publicar ninguno.
 export const CONTACTO: { texto: string; href: string } | null = null;
@@ -22,4 +22,8 @@ export const ALMACENAMIENTO_LOCAL = [
   { clave: CLAVES_MAPA.orden, para: "Recordar si el mapa del MCU ordena las películas por estreno o por cronología." },
   { clave: CLAVES_MAPA.seleccion, para: "Recordar qué personajes has marcado en el mapa." },
   { clave: CLAVES_MAPA.posiciones, para: "Recordar dónde has colocado las películas al arrastrarlas en el mapa." },
+  {
+    clave: CLAVE_POR_DONDE_VOY,
+    para: "Recordar la película que has marcado con «Voy por aquí» (su identificador y su título), para llevarte de vuelta a ella.",
+  },
 ];

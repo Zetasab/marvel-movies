@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Bookmark, BookmarkCheck } from "lucide-react";
 
 import { moverFoco } from "@/components/foco";
 import { Card } from "@/components/ui/card";
@@ -43,16 +43,26 @@ export type PeliculaFila = {
   };
 };
 
+export function idFila(id: string) {
+  return `fila-${id}`;
+}
+
 export function FilaPelicula({
   pelicula: p,
   verCronologia = false,
   prioritaria = false,
+  marcada = false,
+  resaltada = false,
   onAbrir,
+  onMarcar,
 }: {
   pelicula: PeliculaFila;
   verCronologia?: boolean;
   prioritaria?: boolean; // las primeras de la lista se ven al cargar: su póster no se retrasa (cuenta para el LCP)
+  marcada?: boolean;
+  resaltada?: boolean; // destello breve al llegar con «Seguir por donde iba»
   onAbrir: () => void;
+  onMarcar?: () => void;
 }) {
   const meta = p.serie
     ? [p.serie.emision, temporadasEpisodios(p.serie), p.serie.cadenas.slice(0, 2).join(" / ")].filter(Boolean)
@@ -61,8 +71,13 @@ export function FilaPelicula({
 
   return (
     <Card
+      id={idFila(p.id)}
       onMouseMove={moverFoco}
-      className="group/fila cristal-marcado foco-raton flex-row gap-3 rounded-2xl bg-transparent p-2.5 ring-0 outline-offset-2 has-[.abrir-panel:focus-visible]:outline-2 has-[.abrir-panel:focus-visible]:outline-neon transition-[box-shadow,translate] duration-300 ease-out hover:-translate-y-0.5 sm:gap-4 sm:p-3"
+      className={cn(
+        "group/fila cristal-marcado foco-raton flex-row gap-3 rounded-2xl bg-transparent p-2.5 ring-0 outline-offset-2 has-[.abrir-panel:focus-visible]:outline-2 has-[.abrir-panel:focus-visible]:outline-neon transition-[box-shadow,translate] duration-300 ease-out hover:-translate-y-0.5 sm:gap-4 sm:p-3",
+        marcada && "shadow-[0_0_0_1.5px_var(--neon),0_0_28px_-8px_var(--neon)]",
+        resaltada && "fila-resaltada",
+      )}
     >
       {/* Póster dentro de la card, con su margen y las cuatro esquinas redondeadas (radio concéntrico con la card).
           Mínimo proporción de póster (2:3); si la fila es más alta, la imagen se estira y recorta para llenarla */}
@@ -147,14 +162,48 @@ export function FilaPelicula({
 
         {p.resumen && <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{p.resumen}</p>}
 
-        {(p.enlaces.wikipedia || p.enlaces.imdb) && (
-          <p className="relative z-10 mt-auto flex w-fit gap-4 pt-1 text-sm">
-            {p.enlaces.wikipedia && <Enlace href={p.enlaces.wikipedia}>Wikipedia</Enlace>}
-            {p.enlaces.imdb && <Enlace href={p.enlaces.imdb}>IMDb</Enlace>}
-          </p>
+        {(p.enlaces.wikipedia || p.enlaces.imdb || onMarcar) && (
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1">
+            {(p.enlaces.wikipedia || p.enlaces.imdb) && (
+              <p className="relative z-10 flex w-fit gap-4 text-sm">
+                {p.enlaces.wikipedia && <Enlace href={p.enlaces.wikipedia}>Wikipedia</Enlace>}
+                {p.enlaces.imdb && <Enlace href={p.enlaces.imdb}>IMDb</Enlace>}
+              </p>
+            )}
+            {onMarcar && <BotonVoyPorAqui marcada={marcada} titulo={p.titulo} onClick={onMarcar} />}
+          </div>
         )}
       </div>
     </Card>
+  );
+}
+
+// z-10: tiene que quedar por encima del ::after del título, que cubre toda la card
+function BotonVoyPorAqui({ marcada, titulo, onClick }: { marcada: boolean; titulo: string; onClick: () => void }) {
+  const Icono = marcada ? BookmarkCheck : Bookmark;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={marcada}
+      aria-label={`${marcada ? "Vas por aquí" : "Voy por aquí"}: ${titulo}`}
+      title={marcada ? "Quitar la marca" : "Guardar por dónde vas"}
+      className={cn(
+        "group/marca relative z-10 ml-auto inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium whitespace-nowrap outline-none transition-[color,background-color,border-color,box-shadow,scale] duration-300 ease-out focus-visible:ring-2 focus-visible:ring-neon active:scale-95",
+        marcada
+          ? "border-neon/60 bg-neon/15 text-neon shadow-[0_0_16px_-6px_var(--neon)] hover:bg-neon/25"
+          : "border-foreground/15 text-muted-foreground hover:border-neon/60 hover:bg-neon/10 hover:text-neon hover:shadow-[0_0_16px_-6px_var(--neon)]",
+      )}
+    >
+      <Icono
+        key={String(marcada)}
+        className={cn(
+          "size-4.5 transition-transform duration-500 ease-[cubic-bezier(0.34,1.6,0.64,1)] group-hover/marca:-translate-y-0.5 group-hover/marca:scale-125",
+          marcada && "marca-entrada fill-neon/30",
+        )}
+      />
+      {marcada ? "Vas por aquí" : "Voy por aquí"}
+    </button>
   );
 }
 

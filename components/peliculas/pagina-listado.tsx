@@ -12,6 +12,7 @@ import { openGraphDe } from "@/lib/og";
 import { URL_SITIO, jsonLd } from "@/lib/sitio";
 
 import { BotonMapa } from "./boton-mapa";
+import { BotonSeguir } from "./boton-seguir";
 import { ListaPeliculas } from "./lista-peliculas";
 
 export function metadatosListado(listado: Listado): Metadata {
@@ -104,9 +105,10 @@ export function PaginaListado({ listado }: { listado: Listado }) {
       <h1 className="mt-3 font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
         <span className="texto-degradado">{listado.h1}</span>
       </h1>
-      <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-8">
-        <p className="max-w-2xl leading-relaxed text-pretty text-muted-foreground">{textoIntro(listado, peliculas)}</p>
+      <p className="mt-4 max-w-2xl leading-relaxed text-pretty text-muted-foreground">{textoIntro(listado, peliculas)}</p>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <BotonMapa href={rutaMapa({ ambito: listado.soloMcu ? "mcu" : "todo", orden: listado.modo })} />
+        <BotonSeguir ids={peliculas.map((p) => p.fila.id)} />
       </div>
 
       <ListaPeliculas peliculas={peliculas.map((p) => p.fila)} modo={listado.modo} series={{ soloMcu: listado.soloMcu }} />
